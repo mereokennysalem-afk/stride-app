@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="theme-color-meta" content="#000000">
+<title>STRIDE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ── THEMES ── */
+body.dark {
+  --bg:#000000; --surface:#111111; --surface2:#1a1a1a;
+  --border:#222222; --border2:#333333;
+  --ink:#ffffff; --ink2:#cccccc; --muted:#555555; --muted2:#888888;
+  --accent:#e8ff00; --accent-dim:rgba(232,255,0,.08);
+  --card-bg:#111111; --input-bg:#1a1a1a;
+}
+body.light {
+  --bg:#f5f3ef; --surface:#ffffff; --surface2:#f0ede8;
+  --border:#e0dbd2; --border2:#c8c2b8;
+  --ink:#0a0a08; --ink2:#333330; --muted:#aaa89e; --muted2:#777770;
+  --accent:#1a1a18; --accent-dim:rgba(10,10,8,.06);
+  --card-bg:#ffffff; --input-bg:#f5f3ef;
+}
+:root {
+  --r:4px; --r-lg:10px;
+  --font-d:'Bebas Neue',Impact,sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);min-height:100vh;overscroll-behavior:none;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+
+/* ── ONBOARDING ── */
+#ob{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;transition:background .2s}
+.obs{display:none;flex-direction:column;flex:1}
+.obs.active{display:flex}
+.ob-top{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 36px}
+.ob-wordmark{font-family:var(--font-d);font-size:88px;line-height:.88;color:var(--ink);letter-spacing:-.01em;margin-bottom:12px}
+.ob-wordmark span{color:var(--accent)}
+.ob-sub{font-family:var(--font-mono);font-size:10px;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase;margin-bottom:28px}
+.ob-desc{font-size:17px;font-weight:400;color:var(--muted2);line-height:1.65;max-width:300px}
+.ob-desc strong{color:var(--ink);font-weight:600}
+.ob-bot{padding:0 24px max(28px,env(safe-area-inset-bottom))}
+.ob-dots{display:flex;gap:5px;margin-bottom:18px}
+.ob-dot{width:6px;height:2px;background:var(--border2);transition:all .3s}
+.ob-dot.on{width:22px;background:var(--accent)}
+body.light .ob-dot.on{background:var(--ink)}
+.ob-btn{width:100%;padding:17px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .15s;touch-action:manipulation}
+.ob-btn:active{opacity:.8;transform:scale(.99)}
+.ob-step{font-family:var(--font-mono);font-size:10px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+.ob-title{font-family:var(--font-d);font-size:52px;color:var(--ink);line-height:.92;margin-bottom:8px}
+.ob-label{font-family:var(--font-mono);font-size:10px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:block}
+.ob-input{width:100%;padding:15px 0;border:none;border-bottom:1.5px solid var(--border2);background:transparent;color:var(--ink);font-size:26px;font-family:var(--font-d);letter-spacing:.03em;outline:none;margin-bottom:28px;transition:border-color .2s}
+.ob-input:focus{border-bottom-color:var(--ink)}
+.ob-input::placeholder{color:var(--muted)}
+
+/* THEME PICKER */
+.theme-pick{display:flex;gap:10px;margin-bottom:28px}
+.theme-opt{flex:1;padding:20px 12px;border:1.5px solid var(--border2);border-radius:var(--r-lg);cursor:pointer;transition:all .2s;touch-action:manipulation;text-align:center}
+.theme-opt:active{transform:scale(.97)}
+.theme-opt.selected{border-color:var(--ink);background:var(--accent-dim)}
+body.light .theme-opt.selected{border-color:var(--ink)}
+.theme-preview{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center}
+.theme-name{font-family:var(--font-d);font-size:22px;color:var(--ink);letter-spacing:.03em}
+.theme-sub{font-family:var(--font-mono);font-size:9px;color:var(--muted2);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+
+/* OBJECTIVES PICKER */
+.obj-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.obj-item{padding:14px 16px;border:1.5px solid var(--border2);border-radius:var(--r-lg);background:var(--card-bg);cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .18s;touch-action:manipulation}
+.obj-item:active{transform:scale(.98)}
+.obj-item.on{border-color:var(--ink);background:var(--accent-dim)}
+body.light .obj-item.on{border-color:var(--ink)}
+.obj-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;color:transparent;transition:all .15s}
+.obj-item.on .obj-check{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.obj-name{font-size:14px;font-weight:600;color:var(--ink);flex:1}
+.obj-item.on .obj-name{color:var(--ink)}
+.obj-count{font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.obj-free-input{width:100%;border:none;background:transparent;color:var(--ink);font-size:14px;font-family:var(--font);font-weight:600;outline:none}
+.obj-free-input::placeholder{color:var(--muted)}
+.ob-limit{font-family:var(--font-mono);font-size:10px;color:var(--muted2);text-align:center;margin-bottom:14px;letter-spacing:.05em}
+.ob-limit span{color:var(--ink);font-weight:500}
+
+/* AHA */
+.ob-aha{border:1.5px solid var(--border2);border-radius:var(--r-lg);padding:20px;cursor:pointer;transition:all .2s;touch-action:manipulation}
+.ob-aha:active{transform:scale(.98)}
+.ob-aha.done{border-color:var(--ink);background:var(--accent-dim)}
+.ob-aha-lbl{font-family:var(--font-mono);font-size:9px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.ob-aha-main{font-family:var(--font-d);font-size:32px;color:var(--ink);letter-spacing:.02em}
+.ob-aha-sub{font-size:12px;color:var(--muted2);margin-top:6px}
+.ob-aha.done .ob-aha-main{color:var(--accent)}
+body.light .ob-aha.done .ob-aha-main{color:var(--ink)}
+.ob-aha.done .ob-aha-sub{color:var(--muted2)}
+
+/* ── APP ── */
+#app{display:none}
+#app.on{display:block}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex;z-index:100;padding:8px 0 max(12px,env(safe-area-inset-bottom))}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;touch-action:manipulation}
+.ni-lbl{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;transition:color .15s}
+.ni-bar{width:20px;height:2px;background:transparent;transition:all .2s}
+.ni.active .ni-lbl{color:var(--ink)}
+.ni.active .ni-bar{background:var(--accent)}
+body.light .ni.active .ni-bar{background:var(--ink)}
+
+/* PAGES */
+.page{display:none;padding:0 20px;padding-bottom:100px;max-width:430px;margin:0 auto}
+.page.active{display:block}
+
+/* HEADER */
+.hdr{padding:52px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.hdr-greeting{font-family:var(--font-mono);font-size:10px;color:var(--muted2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.hdr-name{font-family:var(--font-d);font-size:60px;line-height:.88;color:var(--ink);letter-spacing:.01em}
+.hdr-streak{display:flex;align-items:flex-end;justify-content:space-between;margin-top:18px}
+.streak-big{font-family:var(--font-d);font-size:52px;color:var(--accent);line-height:1}
+body.light .streak-big{color:var(--ink)}
+.streak-sub{font-family:var(--font-mono);font-size:9px;color:var(--muted2);letter-spacing:.09em;text-transform:uppercase;margin-bottom:4px}
+.day-right{text-align:right}
+.day-big{font-family:var(--font-d);font-size:40px;color:var(--muted2);line-height:1}
+.day-sub{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* SCORE */
+.score-wrap{display:flex;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.score-rings{position:relative;width:110px;height:110px;flex-shrink:0}
+.score-rings svg{overflow:visible}
+.rt{fill:none;stroke-width:7;stroke-linecap:butt}
+.rf{fill:none;stroke-width:7;stroke-linecap:butt;transition:stroke-dashoffset .65s cubic-bezier(.4,0,.2,1)}
+.score-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-n{font-family:var(--font-d);font-size:36px;color:var(--ink);line-height:1}
+.score-s{font-family:var(--font-mono);font-size:8px;color:var(--muted2);letter-spacing:.07em}
+.score-bd{flex:1}
+.sb-row{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.sb-lbl{font-family:var(--font-mono);font-size:9px;color:var(--muted2);width:52px;flex-shrink:0;letter-spacing:.04em;text-transform:uppercase}
+.sb-bar-wrap{flex:1;height:2px;background:var(--border2)}
+.sb-bar{height:100%;background:var(--ink);transition:width .5s}
+.sb-pts{font-family:var(--font-mono);font-size:9px;color:var(--muted2);min-width:26px;text-align:right}
+.sb-pts.max{color:var(--accent)}
+body.light .sb-pts.max{color:var(--ink)}
+
+/* SECTION */
+.sec{font-family:var(--font-mono);font-size:10px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.sec-c{color:var(--muted)}
+
+/* OBJECTIVES DISPLAY */
+.obj-list{margin-bottom:24px}
+.obj-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;touch-action:manipulation;transition:opacity .15s}
+.obj-row:first-child{border-top:1px solid var(--border)}
+.obj-row:active{opacity:.6}
+.obj-ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;color:transparent;transition:all .15s}
+.obj-row.done .obj-ck{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.obj-row-name{font-size:14px;font-weight:600;color:var(--ink);flex:1}
+.obj-row.done .obj-row-name{color:var(--muted2);text-decoration:line-through}
+.obj-row-pts{font-family:var(--font-mono);font-size:10px;color:var(--muted);flex-shrink:0}
+
+/* SALAT */
+.salat-row{display:flex;gap:5px;margin-bottom:24px}
+.sal{flex:1;padding:11px 4px 10px;border:1.5px solid var(--border2);border-radius:var(--r);background:var(--card-bg);cursor:pointer;text-align:center;transition:all .15s;touch-action:manipulation}
+.sal:active{transform:scale(.93)}
+.sal-n{font-family:var(--font-d);font-size:17px;color:var(--muted2);display:block;letter-spacing:.02em}
+.sal-c{width:18px;height:18px;border:1px solid var(--border2);border-radius:50%;margin:5px auto 0;display:flex;align-items:center;justify-content:center;font-size:9px;color:transparent;transition:all .15s}
+.sal.on{border-color:var(--ink);background:var(--accent-dim)}
+body.light .sal.on{background:rgba(0,0,0,.05)}
+.sal.on .sal-n{color:var(--ink)}
+.sal.on .sal-c{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* BLOCKS */
+.block-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+.block{padding:16px 14px;border:1.5px solid var(--border2);border-radius:var(--r-lg);background:var(--card-bg);cursor:pointer;transition:all .18s;touch-action:manipulation}
+.block:active{transform:scale(.97)}
+.block-eye{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.block-ttl{font-family:var(--font-d);font-size:28px;color:var(--ink);letter-spacing:.02em;line-height:1;margin-bottom:8px}
+.block-ck{width:22px;height:22px;border:1.5px solid var(--border2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;color:transparent;transition:all .15s}
+.block.on{border-color:var(--ink);background:var(--accent-dim)}
+body.light .block.on{background:rgba(0,0,0,.04)}
+.block.on .block-ttl{color:var(--ink)}
+.block.on .block-ck{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* WORK */
+.work-card{border:1.5px solid var(--border2);border-radius:var(--r-lg);padding:16px;margin-bottom:24px;background:var(--card-bg)}
+.wc-lbl{font-family:var(--font-mono);font-size:9px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.wc-in{width:100%;border:none;background:transparent;color:var(--ink);font-size:15px;font-family:var(--font);font-weight:400;outline:none;resize:none;line-height:1.6}
+.wc-in::placeholder{color:var(--muted)}
+.wc-div{height:1px;background:var(--border);margin:12px 0}
+.wc-rev{display:flex;align-items:center;gap:8px}
+.wc-rev-lbl{font-family:var(--font-mono);font-size:9px;color:var(--muted2);letter-spacing:.07em;text-transform:uppercase}
+.wc-sym{font-family:var(--font-d);font-size:22px;color:var(--muted)}
+.wc-rev-in{flex:1;border:none;background:transparent;color:var(--ink);font-family:var(--font-d);font-size:30px;outline:none;text-align:right}
+.wc-rev-in::placeholder{color:var(--border2);font-size:18px}
+
+/* HABITS */
+.hab-list{margin-bottom:24px}
+.hitem{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s;touch-action:manipulation}
+.hitem:first-child{border-top:1px solid var(--border)}
+.hitem:active{opacity:.6}
+.hi-ck{width:22px;height:22px;border:1.5px solid var(--border2);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;color:transparent;transition:all .15s}
+.hitem.on .hi-ck{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hi-name{font-size:14px;font-weight:600;color:var(--ink);flex:1}
+.hitem.on .hi-name{color:var(--muted2);text-decoration:line-through}
+.hi-sub{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+
+/* SAVE */
+.save-btn{width:100%;padding:17px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--ink);color:var(--bg);font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;touch-action:manipulation}
+.save-btn:active{opacity:.8;transform:scale(.99)}
+.save-btn.ok{background:var(--bg);color:var(--accent);border-color:var(--accent)}
+body.light .save-btn.ok{color:var(--ink);border-color:var(--ink)}
+.save-hint{font-family:var(--font-mono);font-size:10px;color:var(--muted);text-align:center;margin-top:10px;letter-spacing:.04em}
+
+/* PAGE HEADER */
+.phdr{padding-top:52px;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:20px}
+.phdr-eye{font-family:var(--font-mono);font-size:10px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.phdr-title{font-family:var(--font-d);font-size:52px;color:var(--ink);line-height:.9;letter-spacing:.01em}
+
+/* STATS */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-bottom:24px}
+.stat-box{background:var(--bg);padding:14px 10px;text-align:center}
+.stat-n{font-family:var(--font-d);font-size:30px;color:var(--ink)}
+.stat-l{font-family:var(--font-mono);font-size:9px;color:var(--muted2);letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+
+/* DAY STRIP */
+.day-strip{display:flex;gap:3px;overflow-x:auto;padding-bottom:6px;margin-bottom:24px;scrollbar-width:none}
+.day-strip::-webkit-scrollbar{display:none}
+.dpip{min-width:28px;height:38px;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);flex-shrink:0}
+.dpip.done{background:var(--surface2);border-color:var(--border2)}
+.dpip.today{border-color:var(--ink)}
+.dp-n{font-family:var(--font-mono);font-size:9px;color:var(--muted)}
+.dpip.done .dp-n{color:var(--ink)}
+.dpip.today .dp-n{color:var(--accent)}
+body.light .dpip.today .dp-n{color:var(--ink)}
+.dp-d{width:3px;height:3px;background:var(--border);margin-top:2px}
+.dpip.done .dp-d{background:var(--ink)}
+
+/* CHARTS */
+.chart-wrap{position:relative;width:100%;height:180px;margin-bottom:4px}
+.sec-label{font-family:var(--font-mono);font-size:10px;color:var(--muted2);letter-spacing:.09em;text-transform:uppercase;margin:20px 0 10px}
+.hbar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hbar-lbl{font-family:var(--font-mono);font-size:9px;color:var(--muted2);width:92px;flex-shrink:0;text-align:right;letter-spacing:.04em}
+.hbar-track{flex:1;height:2px;background:var(--border2)}
+.hbar-fill{height:100%;background:var(--ink);transition:width .6s}
+.hbar-pct{font-family:var(--font-mono);font-size:9px;color:var(--muted2);width:28px;text-align:right}
+
+/* WEEK */
+.wk-nav{display:flex;gap:1px;background:var(--border);margin-bottom:20px}
+.wk-btn{flex:1;padding:12px;background:var(--bg);color:var(--muted2);font-family:var(--font-mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;border:none;transition:all .15s;touch-action:manipulation}
+.wk-btn:active{background:var(--surface2);color:var(--ink)}
+.bilan-card{border:1px solid var(--border2);padding:20px;margin-bottom:12px}
+.bilan-ttl{font-family:var(--font-d);font-size:28px;color:var(--ink);margin-bottom:10px;letter-spacing:.02em}
+.bilan-body{font-size:13px;line-height:1.8;color:var(--muted2)}
+.bilan-body strong{color:var(--ink);font-weight:600}
+
+/* INSIGHTS */
+.insight{padding:16px;margin-bottom:1px;background:var(--card-bg);border-left:2px solid var(--border2)}
+.insight.good{border-left-color:var(--ink)}
+.insight.warn{border-left-color:var(--muted2)}
+.i-txt{font-size:13px;line-height:1.7;color:var(--ink2)}
+.i-src{font-family:var(--font-mono);font-size:9px;color:var(--muted);margin-top:6px;letter-spacing:.04em}
+
+/* SETTINGS */
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)}
+.settings-lbl{font-size:14px;font-weight:500;color:var(--ink)}
+.settings-sub{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin-top:2px;letter-spacing:.04em}
+.toggle{width:44px;height:24px;border-radius:12px;border:1.5px solid var(--border2);background:var(--surface2);position:relative;cursor:pointer;transition:all .2s;flex-shrink:0;touch-action:manipulation}
+.toggle.on{background:var(--ink);border-color:var(--ink)}
+.toggle-dot{width:16px;height:16px;border-radius:50%;background:var(--muted2);position:absolute;top:2px;left:2px;transition:all .2s}
+.toggle.on .toggle-dot{left:22px;background:var(--bg)}
+
+/* TOAST */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:var(--bg);padding:10px 20px;font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;opacity:0;transition:all .25s;z-index:500;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body class="dark">
+<div class="toast" id="toast"></div>
+
+<!-- ═══ ONBOARDING ═══ -->
+<div id="ob">
+
+  <!-- S1 : LOGO -->
+  <div class="obs active" id="ob1">
+    <div class="ob-top">
+      <div class="ob-wordmark">STR<span>I</span>DE</div>
+      <div class="ob-sub">Build your discipline. Every day.</div>
+      <div class="ob-desc"><strong>Salat. Sport. Business.</strong><br>Tracked. Scored. Owned.</div>
+    </div>
+    <div class="ob-bot">
+      <div class="ob-dots"><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+      <button class="ob-btn" onclick="goOb(2)">START →</button>
+    </div>
+  </div>
+
+  <!-- S2 : THEME -->
+  <div class="obs" id="ob2">
+    <div class="ob-top">
+      <div class="ob-step">01 / 04 — Apparence</div>
+      <div class="ob-title">TON<br>INTERFACE.</div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted2);margin-bottom:28px;letter-spacing:.04em">Change d'avis à tout moment dans les settings.</div>
+      <div class="theme-pick">
+        <div class="theme-opt selected" id="th-dark" onclick="pickTheme('dark')">
+          <div class="theme-preview" style="background:#000;border-color:#333"><div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#e8ff00">S</div></div>
+          <div class="theme-name">DARK</div>
+          <div class="theme-sub">Noir absolu</div>
+        </div>
+        <div class="theme-opt" id="th-light" onclick="pickTheme('light')">
+          <div class="theme-preview" style="background:#f5f3ef;border-color:#c8c2b8"><div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#0a0a08">S</div></div>
+          <div class="theme-name">LIGHT</div>
+          <div class="theme-sub">Blanc épuré</div>
+        </div>
+      </div>
+    </div>
+    <div class="ob-bot">
+      <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+      <button class="ob-btn" onclick="goOb(3)">CONTINUER →</button>
+    </div>
+  </div>
+
+  <!-- S3 : NOM -->
+  <div class="obs" id="ob3">
+    <div class="ob-top">
+      <div class="ob-step">02 / 04 — Identité</div>
+      <div class="ob-title">TON<br>PRÉNOM.</div>
+      <div style="height:32px"></div>
+      <span class="ob-label">Prénom</span>
+      <input class="ob-input" id="ob-name" type="text" placeholder="KENNY" maxlength="20" autocomplete="off" autocapitalize="words">
+    </div>
+    <div class="ob-bot">
+      <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+      <button class="ob-btn" onclick="goOb(4)">CONTINUER →</button>
+    </div>
+  </div>
+
+  <!-- S4 : OBJECTIFS -->
+  <div class="obs" id="ob4">
+    <div class="ob-top" style="padding-bottom:20px">
+      <div class="ob-step">03 / 04 — Objectifs</div>
+      <div class="ob-title">TES 5<br>OBJECTIFS.</div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:8px 0 20px;letter-spacing:.05em">Coche exactement 5. Ce sont tes piliers du mois.</div>
+      <div class="ob-limit">Sélectionnés : <span id="obj-sel-count">0</span> / 5</div>
+      <div class="obj-grid" id="obj-picker">
+        <div class="obj-item" data-id="sport" onclick="pickObj(this)"><div class="obj-check">✓</div><span class="obj-name">Sport — 3 entraînements / semaine</span></div>
+        <div class="obj-item" data-id="lecture" onclick="pickObj(this)"><div class="obj-check">✓</div><span class="obj-name">Lire 20 min / jour</span></div>
+        <div class="obj-item" data-id="revenus" onclick="pickObj(this)"><div class="obj-check">✓</div><span class="obj-name">Atteindre mon objectif de revenus</span></div>
+        <div class="obj-item" data-id="sommeil" onclick="pickObj(this)"><div class="obj-check">✓</div><span class="obj-name">Dormir avant 23h tous les soirs</span></div>
+        <div class="obj-item" data-id="poids" onclick="pickObj(this)"><div class="obj-check">✓</div><span class="obj-name">Atteindre mon objectif de poids</span></div>
+        <div class="obj-item" data-id="salat" onclick="pickObj(this)"><div class="obj-check">✓</div><span class="obj-name">Faire toutes mes Salat chaque jour</span></div>
+        <div class="obj-item" data-id="custom" onclick="pickObj(this)" style="flex-direction:column;align-items:flex-start">
+          <div style="display:flex;align-items:center;gap:12px;width:100%"><div class="obj-check">✓</div><input class="obj-free-input" id="obj-custom" placeholder="Mon objectif personnel..." maxlength="50" onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ob-bot" style="padding-top:0">
+      <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div></div>
+      <button class="ob-btn" onclick="goOb(5)">CONTINUER →</button>
+    </div>
+  </div>
+
+  <!-- S5 : AHA -->
+  <div class="obs" id="ob5">
+    <div class="ob-top">
+      <div class="ob-step">04 / 04 — Première action</div>
+      <div class="ob-title">PREMIÈRE<br>ACTION.</div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:8px 0 28px;letter-spacing:.05em">Coche ce que tu as déjà fait aujourd'hui.</div>
+      <div class="ob-aha" id="aha" onclick="tapAha()">
+        <div class="ob-aha-lbl">Salat — Fajr</div>
+        <div class="ob-aha-main" id="aha-main">Prière de l'aube</div>
+        <div class="ob-aha-sub" id="aha-sub">Appuie pour cocher</div>
+      </div>
+    </div>
+    <div class="ob-bot">
+      <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot on"></div></div>
+      <button class="ob-btn" onclick="finishOb()">LANCER STRIDE →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+
+  <!-- TODAY -->
+  <div class="page active" id="page-today">
+    <div class="hdr">
+      <div class="hdr-greeting" id="greeting">Good morning</div>
+      <div class="hdr-name" id="hdr-name">KENNY</div>
+      <div class="hdr-streak">
+        <div>
+          <div class="streak-big" id="streak-big">0</div>
+          <div class="streak-sub">Jours de suite</div>
+        </div>
+        <div class="day-right">
+          <div class="day-big" id="day-big">1</div>
+          <div class="day-sub">/ 30 jours</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCORE -->
+    <div class="score-wrap">
+      <div class="score-rings">
+        <svg width="110" height="110" viewBox="0 0 110 110" overflow="visible">
+          <circle class="rt" cx="55" cy="55" r="48" stroke="var(--border2)" transform="rotate(-90 55 55)"/>
+          <circle class="rf" id="r-s" cx="55" cy="55" r="48" stroke="var(--accent)" stroke-dasharray="302" stroke-dashoffset="302" transform="rotate(-90 55 55)"/>
+          <circle class="rt" cx="55" cy="55" r="37" stroke="var(--border2)" transform="rotate(-90 55 55)"/>
+          <circle class="rf" id="r-sp" cx="55" cy="55" r="37" stroke="var(--ink)" stroke-dasharray="232" stroke-dashoffset="232" transform="rotate(-90 55 55)"/>
+          <circle class="rt" cx="55" cy="55" r="26" stroke="var(--border2)" transform="rotate(-90 55 55)"/>
+          <circle class="rf" id="r-w" cx="55" cy="55" r="26" stroke="var(--muted2)" stroke-dasharray="163" stroke-dashoffset="163" transform="rotate(-90 55 55)"/>
+          <circle class="rt" cx="55" cy="55" r="15" stroke="var(--border2)" transform="rotate(-90 55 55)"/>
+          <circle class="rf" id="r-h" cx="55" cy="55" r="15" stroke="var(--border2)" stroke-dasharray="94" stroke-dashoffset="94" transform="rotate(-90 55 55)"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-n" id="score-n">0</div>
+          <div class="score-s">/ 100</div>
+        </div>
+      </div>
+      <div class="score-bd">
+        <div class="sb-row"><span class="sb-lbl">Salat</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-s" style="width:0%"></div></div><span class="sb-pts" id="sbp-s">0/30</span></div>
+        <div class="sb-row"><span class="sb-lbl">Sport</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-sp" style="width:0%"></div></div><span class="sb-pts" id="sbp-sp">0/15</span></div>
+        <div class="sb-row"><span class="sb-lbl">Work</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-w" style="width:0%"></div></div><span class="sb-pts" id="sbp-w">0/15</span></div>
+        <div class="sb-row"><span class="sb-lbl">Habits</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-h" style="width:0%"></div></div><span class="sb-pts" id="sbp-h">0/25</span></div>
+        <div class="sb-row"><span class="sb-lbl">Streak</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-b" style="width:0%"></div></div><span class="sb-pts" id="sbp-b">0/15</span></div>
+      </div>
+    </div>
+
+    <!-- OBJECTIFS DU MOIS -->
+    <div class="sec"><span>Objectifs du mois</span><span class="sec-c" id="obj-count">0 / 5</span></div>
+    <div class="obj-list" id="obj-list"></div>
+
+    <!-- SALAT -->
+    <div class="sec"><span>Salat</span><span class="sec-c" id="salat-c">0 / 5</span></div>
+    <div class="salat-row">
+      <div class="sal" data-s="fajr" onclick="tapSalat('fajr',this)"><span class="sal-n">Fajr</span><div class="sal-c">✓</div></div>
+      <div class="sal" data-s="dhuhr" onclick="tapSalat('dhuhr',this)"><span class="sal-n">Dhuhr</span><div class="sal-c">✓</div></div>
+      <div class="sal" data-s="asr" onclick="tapSalat('asr',this)"><span class="sal-n">Asr</span><div class="sal-c">✓</div></div>
+      <div class="sal" data-s="maghrib" onclick="tapSalat('maghrib',this)"><span class="sal-n">Maghr.</span><div class="sal-c">✓</div></div>
+      <div class="sal" data-s="isha" onclick="tapSalat('isha',this)"><span class="sal-n">Isha</span><div class="sal-c">✓</div></div>
+    </div>
+
+    <!-- PILIERS -->
+    <div class="sec"><span>Piliers</span></div>
+    <div class="block-grid">
+      <div class="block" id="bl-sport" onclick="tapBlock('sport')">
+        <div class="block-eye">Corps</div>
+        <div class="block-ttl">SPORT</div>
+        <div class="block-ck">✓</div>
+      </div>
+      <div class="block" id="bl-work" onclick="tapBlock('work')">
+        <div class="block-eye">Business</div>
+        <div class="block-ttl">FOCUS</div>
+        <div class="block-ck">✓</div>
+      </div>
+    </div>
+
+    <!-- WORK -->
+    <div class="work-card">
+      <div class="wc-lbl">Objectif du jour</div>
+      <textarea class="wc-in" id="wk-goal" placeholder="Ce que je dois accomplir..." rows="2" oninput="updateScore()"></textarea>
+      <div class="wc-div"></div>
+      <div class="wc-rev">
+        <span class="wc-rev-lbl">Revenus</span>
+        <span class="wc-sym">€</span>
+        <input class="wc-rev-in" id="wk-rev" type="number" placeholder="0" oninput="updateScore()">
+      </div>
+    </div>
+
+    <!-- HABITS -->
+    <div class="sec"><span>Habitudes</span><span class="sec-c" id="hab-c">0 / 5</span></div>
+    <div class="hab-list" id="hab-list"></div>
+
+    <button class="save-btn" id="save-btn" onclick="saveDay()">Enregistrer →</button>
+    <div class="save-hint" id="save-hint"></div>
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="page" id="page-progress">
+    <div class="phdr"><div class="phdr-eye">30 jours</div><div class="phdr-title">PROGRES<br>SION</div></div>
+    <div class="stats3">
+      <div class="stat-box"><div class="stat-n" id="pr-d">0</div><div class="stat-l">Complétés</div></div>
+      <div class="stat-box"><div class="stat-n" id="pr-s">0</div><div class="stat-l">Streak</div></div>
+      <div class="stat-box"><div class="stat-n" id="pr-a">—</div><div class="stat-l">Score moy.</div></div>
+    </div>
+    <div class="day-strip" id="day-strip"></div>
+    <div class="sec-label">Score / jour</div>
+    <div class="chart-wrap"><canvas id="prog-chart" role="img" aria-label="Score quotidien"></canvas></div>
+    <div class="sec-label">Régularité</div>
+    <div id="hbars"></div>
+  </div>
+
+  <!-- SEMAINE -->
+  <div class="page" id="page-week">
+    <div class="phdr"><div class="phdr-eye" id="wk-lbl">Semaine 1</div><div class="phdr-title" id="wk-range">BILAN</div></div>
+    <div class="wk-nav"><button class="wk-btn" onclick="changeWeek(-1)">← Préc.</button><button class="wk-btn" onclick="changeWeek(1)">Suiv. →</button></div>
+    <div class="stats3" id="wk-stats"></div>
+    <div class="chart-wrap" style="height:150px;margin-bottom:20px"><canvas id="wk-chart" role="img" aria-label="Scores semaine"></canvas></div>
+    <div class="bilan-card" id="wk-bilan"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="phdr"><div class="phdr-eye">Préférences</div><div class="phdr-title">SET<br>TINGS</div></div>
+    <div class="settings-row">
+      <div><div class="settings-lbl">Mode sombre</div><div class="settings-sub" style="font-family:var(--font-mono);font-size:10px;color:var(--muted2)">Noir absolu / Blanc épuré</div></div>
+      <div class="toggle" id="theme-toggle" onclick="toggleTheme()"><div class="toggle-dot"></div></div>
+    </div>
+    <div class="settings-row" style="border-bottom:none">
+      <div><div class="settings-lbl">Démarrer STRIDE</div><div style="font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin-top:2px">Jour <span id="s-day">1</span> / 30</div></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="ni active" onclick="showPage('today',this)"><span class="ni-lbl">Today</span><div class="ni-bar"></div></div>
+    <div class="ni" onclick="showPage('progress',this)"><span class="ni-lbl">Progress</span><div class="ni-bar"></div></div>
+    <div class="ni" onclick="showPage('week',this)"><span class="ni-lbl">Week</span><div class="ni-bar"></div></div>
+    <div class="ni" onclick="showPage('settings',this)"><span class="ni-lbl">Settings</span><div class="ni-bar"></div></div>
+  </nav>
+</div>
+
+<script>
+const KEY='stride_v3';
+const HABITS=[
+  {id:'lecture', name:'Lecture',      sub:'15 min min.'},
+  {id:'alim',    name:'Alimentation', sub:'Repas propre'},
+  {id:'sommeil', name:'Couché <23h',  sub:'Rythme respecté'},
+  {id:'meditation',name:'Méditation', sub:'5 min min.'},
+  {id:'reseaux', name:'Sans réseaux', sub:'0 scroll inutile'}
+];
+const SALATS=['fajr','dhuhr','asr','maghrib','isha'];
+const OBJ_LABELS={
+  sport:'Sport — 3 entraînements / semaine',
+  lecture:'Lire 20 min / jour',
+  revenus:'Atteindre mon objectif de revenus',
+  sommeil:'Dormir avant 23h tous les soirs',
+  poids:'Atteindre mon objectif de poids',
+  salat:'Faire toutes mes Salat chaque jour',
+  custom:''
+};
+
+let S={}, salat={fajr:false,dhuhr:false,asr:false,maghrib:false,isha:false};
+let sportOn=false, workOn=false, currentWeek=1;
+let pChart=null, wkChart=null, ahaOn=false;
+let selectedObjs=[], chosenTheme='dark';
+
+function load(){
+  try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
+  if(!S.start)S.start=new Date().toISOString().split('T')[0];
+  if(!S.days)S.days={};
+  if(!S.name)S.name='';
+  if(!S.theme)S.theme='dark';
+  if(!S.objectives)S.objectives=[];
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true;}
+  catch(e){toast('ERREUR STOCKAGE');return false;}
+}
+function idx(){
+  const s=new Date(S.start);s.setHours(0,0,0,0);
+  const n=new Date();n.setHours(0,0,0,0);
+  return Math.max(0,Math.min(29,Math.round((n-s)/86400000)));
+}
+function vib(){if(navigator.vibrate)navigator.vibrate(20);}
+function toast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+/* THEME */
+function applyTheme(th){
+  document.body.classList.remove('dark','light');
+  document.body.classList.add(th);
+  document.getElementById('theme-color-meta').setAttribute('content',th==='dark'?'#000000':'#f5f3ef');
+  const tog=document.getElementById('theme-toggle');
+  if(tog){tog.classList.toggle('on',th==='dark');}
+}
+function pickTheme(th){
+  chosenTheme=th;
+  applyTheme(th);
+  document.getElementById('th-dark').classList.toggle('selected',th==='dark');
+  document.getElementById('th-light').classList.toggle('selected',th==='light');
+}
+function toggleTheme(){
+  const newTh=S.theme==='dark'?'light':'dark';
+  S.theme=newTh;persist();
+  applyTheme(newTh);
+}
+
+/* ONBOARDING */
+function goOb(n){
+  document.querySelectorAll('.obs').forEach(s=>s.classList.remove('active'));
+  document.getElementById('ob'+n).classList.add('active');
+}
+function pickObj(el){
+  const id=el.dataset.id;
+  if(el.classList.contains('on')){
+    el.classList.remove('on');
+    selectedObjs=selectedObjs.filter(o=>o!==id);
+  } else {
+    if(selectedObjs.length>=5){toast('MAX 5 OBJECTIFS');return;}
+    el.classList.add('on');
+    selectedObjs.push(id);
+  }
+  document.getElementById('obj-sel-count').textContent=selectedObjs.length;
+  vib();
+}
+function tapAha(){
+  ahaOn=true;salat.fajr=true;
+  const el=document.getElementById('aha');
+  el.classList.add('done');
+  document.getElementById('aha-main').textContent='FAJR COCHÉ';
+  document.getElementById('aha-sub').textContent='+6 pts. Bien joué.';
+  vib();
+}
+function finishOb(){
+  const name=(document.getElementById('ob-name').value.trim()||'CHAMPION').toUpperCase();
+  const customVal=document.getElementById('obj-custom').value.trim();
+  S.name=name;S.theme=chosenTheme;S.onboarded=true;
+  S.objectives=selectedObjs.map(id=>({
+    id,
+    label:id==='custom'?(customVal||'Mon objectif'):OBJ_LABELS[id],
+    done:false
+  }));
+  persist();
+  document.getElementById('ob').style.display='none';
+  document.getElementById('app').classList.add('on');
+  initApp();
+}
+
+/* SCORE */
+function calcScore(){
+  const sc=SALATS.filter(s=>salat[s]).length;
+  const spts=sc*6;
+  const sppts=sportOn?15:0;
+  const goal=document.getElementById('wk-goal')?.value.trim()||'';
+  const rev=parseFloat(document.getElementById('wk-rev')?.value)||0;
+  const wpts=Math.min(15,(workOn?10:0)+(goal.length>3?3:0)+(rev>0?2:0));
+  const hc=document.querySelectorAll('#hab-list .hitem.on').length;
+  const hpts=hc*5;
+  const streak=calcStreak();
+  const bpts=streak>=7?15:streak>=3?10:streak>=1?5:0;
+  return Math.min(100,Math.round(spts+sppts+wpts+hpts+bpts));
+}
+function calcStreak(){
+  let s=0;const i=idx();
+  for(let j=i;j>=0;j--){if(S.days[j]?.done)s++;else break;}
+  return s;
+}
+function setRing(id,circ,pct){
+  document.getElementById(id).style.strokeDashoffset=circ-(circ*Math.min(1,Math.max(0,pct)));
+}
+function setSB(key,pts,max){
+  document.getElementById('sbb-'+key).style.width=(pts/max*100)+'%';
+  const el=document.getElementById('sbp-'+key);
+  el.textContent=pts+'/'+max;
+  el.className='sb-pts'+(pts>=max?' max':'');
+}
+function updateScore(){
+  const score=calcScore();
+  document.getElementById('score-n').textContent=score;
+  const sc=SALATS.filter(s=>salat[s]).length;
+  setRing('r-s',302,sc/5);setRing('r-sp',232,sportOn?1:0);
+  const goal=document.getElementById('wk-goal')?.value.trim()||'';
+  const rev=parseFloat(document.getElementById('wk-rev')?.value)||0;
+  const wpts=Math.min(15,(workOn?10:0)+(goal.length>3?3:0)+(rev>0?2:0));
+  setRing('r-w',163,wpts/15);
+  const hc=document.querySelectorAll('#hab-list .hitem.on').length;
+  setRing('r-h',94,hc/5);
+  const streak=calcStreak();
+  const bpts=streak>=7?15:streak>=3?10:streak>=1?5:0;
+  setSB('s',sc*6,30);setSB('sp',sportOn?15:0,15);setSB('w',wpts,15);setSB('h',hc*5,25);setSB('b',bpts,15);
+  document.getElementById('salat-c').textContent=sc+' / 5';
+  document.getElementById('hab-c').textContent=hc+' / 5';
+  document.getElementById('streak-big').textContent=calcStreak();
+  updateObjCount();
+}
+
+/* OBJECTIVES */
+function buildObjList(){
+  const list=document.getElementById('obj-list');list.innerHTML='';
+  const saved=(S.days[idx()]||{}).objDone||[];
+  (S.objectives||[]).forEach((obj,i)=>{
+    const done=saved.includes(obj.id);
+    const el=document.createElement('div');
+    el.className='obj-row'+(done?' done':'');
+    el.dataset.id=obj.id;
+    el.innerHTML=`<div class="obj-ck">✓</div><div class="obj-row-name">${obj.label}</div><span class="obj-row-pts">+4pts</span>`;
+    el.addEventListener('click',function(){
+      this.classList.toggle('done');vib();updateObjCount();
+    });
+    list.appendChild(el);
+  });
+}
+function updateObjCount(){
+  const done=document.querySelectorAll('#obj-list .obj-row.done').length;
+  const total=(S.objectives||[]).length;
+  document.getElementById('obj-count').textContent=done+' / '+total;
+}
+
+/* SALAT */
+function tapSalat(name,el){
+  salat[name]=!salat[name];
+  el.classList.toggle('on',salat[name]);
+  vib();updateScore();
+}
+
+/* BLOCKS */
+function tapBlock(type){
+  if(type==='sport'){sportOn=!sportOn;document.getElementById('bl-sport').classList.toggle('on',sportOn);}
+  else{workOn=!workOn;document.getElementById('bl-work').classList.toggle('on',workOn);}
+  vib();updateScore();
+}
+
+/* HABITS */
+function buildHabits(){
+  const list=document.getElementById('hab-list');list.innerHTML='';
+  const saved=(S.days[idx()]||{}).habits||[];
+  HABITS.forEach(h=>{
+    const el=document.createElement('div');
+    el.className='hitem'+(saved.includes(h.id)?' on':'');
+    el.dataset.id=h.id;
+    el.innerHTML=`<div class="hi-ck">✓</div><div style="flex:1"><div class="hi-name">${h.name}</div><div class="hi-sub">${h.sub}</div></div>`;
+    el.addEventListener('click',function(){this.classList.toggle('on');vib();updateScore();});
+    list.appendChild(el);
+  });
+}
+
+/* SAVE */
+function saveDay(){
+  const i=idx();
+  const habits=[...document.querySelectorAll('#hab-list .hitem.on')].map(b=>b.dataset.id);
+  const objDone=[...document.querySelectorAll('#obj-list .obj-row.done')].map(b=>b.dataset.id);
+  S.days[i]={
+    salat:{...salat},sportOn,workOn,
+    goal:document.getElementById('wk-goal').value,
+    revenue:parseFloat(document.getElementById('wk-rev').value)||0,
+    habits,objDone,score:calcScore(),done:true,
+    at:new Date().toISOString()
+  };
+  if(!persist())return;
+  toast('SAVED ✓');
+  const btn=document.getElementById('save-btn');
+  btn.textContent='SAVED ✓';btn.classList.add('ok');
+  setTimeout(()=>{btn.textContent='Enregistrer →';btn.classList.remove('ok');},2500);
+  const ts=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('save-hint').textContent='Last save — '+ts;
+}
+
+/* INIT */
+function initApp(){
+  applyTheme(S.theme||'dark');
+  document.getElementById('hdr-name').textContent=S.name||'CHAMPION';
+  const h=new Date().getHours();
+  document.getElementById('greeting').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const i=idx();
+  document.getElementById('day-big').textContent=i+1;
+  document.getElementById('s-day').textContent=i+1;
+  const saved=S.days[i]||{};
+  if(saved.salat){Object.assign(salat,saved.salat);SALATS.forEach(s=>{if(salat[s])document.querySelector(`[data-s="${s}"]`)?.classList.add('on');});}
+  if(saved.sportOn){sportOn=true;document.getElementById('bl-sport').classList.add('on');}
+  if(saved.workOn){workOn=true;document.getElementById('bl-work').classList.add('on');}
+  if(saved.goal)document.getElementById('wk-goal').value=saved.goal;
+  if(saved.revenue)document.getElementById('wk-rev').value=saved.revenue;
+  if(saved.at){const ts=new Date(saved.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});document.getElementById('save-hint').textContent='Last save — '+ts;}
+  buildObjList();buildHabits();updateScore();
+  const tog=document.getElementById('theme-toggle');
+  if(tog)tog.classList.toggle('on',S.theme==='dark');
+}
+
+/* PAGES */
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='progress')renderProgress();
+  if(name==='week')renderWeek();
+}
+
+/* PROGRESS */
+function renderProgress(){
+  const days=S.days,i=idx();
+  const done=Object.values(days).filter(d=>d.done).length;
+  const streak=calcStreak();
+  const scores=Object.values(days).filter(d=>d.score).map(d=>d.score);
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  document.getElementById('pr-d').textContent=done;
+  document.getElementById('pr-s').textContent=streak;
+  document.getElementById('pr-a').textContent=avg||'—';
+  const strip=document.getElementById('day-strip');strip.innerHTML='';
+  for(let j=0;j<30;j++){
+    const p=document.createElement('div');
+    p.className='dpip'+(days[j]?.done?' done':'')+(j===i?' today':'');
+    p.innerHTML=`<span class="dp-n">${j+1}</span><span class="dp-d"></span>`;
+    strip.appendChild(p);
+  }
+  const labels=[],sData=[];
+  for(let j=0;j<=Math.min(i,29);j++){labels.push('J'+(j+1));sData.push(days[j]?.score??null);}
+  if(pChart){pChart.destroy();pChart=null;}
+  const isDark=S.theme!=='light';
+  pChart=new Chart(document.getElementById('prog-chart'),{
+    type:'line',
+    data:{labels,datasets:[{data:sData,borderColor:isDark?'#e8ff00':'#0a0a08',backgroundColor:isDark?'rgba(232,255,0,.05)':'rgba(10,10,8,.04)',tension:.35,spanGaps:true,pointRadius:3,borderWidth:1.5,pointBackgroundColor:isDark?'#e8ff00':'#0a0a08',fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{color:isDark?'#555':'#aaa',font:{size:9,family:'DM Mono'}},grid:{color:isDark?'rgba(255,255,255,.04)':'rgba(0,0,0,.04)'}},x:{ticks:{color:isDark?'#555':'#aaa',font:{size:9,family:'DM Mono'},autoSkip:true,maxTicksLimit:10},grid:{display:false}}}}
+  });
+  const hbars=document.getElementById('hbars');hbars.innerHTML='';
+  const tot=Math.max(done,1);const hc={};HABITS.forEach(h=>hc[h.id]=0);
+  Object.values(days).forEach(d=>(d.habits||[]).forEach(h=>{if(hc[h]!==undefined)hc[h]++;}));
+  HABITS.forEach(h=>{
+    const pct=Math.round(hc[h.id]/tot*100);
+    hbars.innerHTML+=`<div class="hbar-row"><span class="hbar-lbl">${h.name}</span><div class="hbar-track"><div class="hbar-fill" style="width:${pct}%"></div></div><span class="hbar-pct">${pct}%</span></div>`;
+  });
+}
+
+/* WEEK */
+function changeWeek(d){currentWeek=Math.max(1,Math.min(4,currentWeek+d));renderWeek();}
+function renderWeek(){
+  const w=currentWeek,st=(w-1)*7,days=S.days;
+  const s=new Date(S.start);s.setDate(s.getDate()+st);
+  const e=new Date(S.start);e.setDate(e.getDate()+Math.min(st+6,29));
+  document.getElementById('wk-lbl').textContent='Semaine '+w;
+  document.getElementById('wk-range').textContent=s.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).toUpperCase()+' — '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).toUpperCase();
+  const wd=[];for(let j=st;j<st+7&&j<30;j++)wd.push(days[j]||null);
+  const done=wd.filter(d=>d?.done).length;
+  const ws=wd.filter(d=>d?.score);
+  const avg=ws.length?Math.round(ws.reduce((s,d)=>s+d.score,0)/ws.length):0;
+  const rev=wd.reduce((s,d)=>s+(d?.revenue||0),0);
+  document.getElementById('wk-stats').innerHTML=`
+    <div class="stat-box"><div class="stat-n">${done}/7</div><div class="stat-l">Jours</div></div>
+    <div class="stat-box"><div class="stat-n">${avg||'—'}</div><div class="stat-l">Score</div></div>
+    <div class="stat-box"><div class="stat-n">${rev>0?rev+'€':'—'}</div><div class="stat-l">Revenus</div></div>`;
+  const sd=wd.map(d=>d?.score??null);
+  const isDark=S.theme!=='light';
+  if(wkChart){wkChart.destroy();wkChart=null;}
+  wkChart=new Chart(document.getElementById('wk-chart'),{
+    type:'bar',
+    data:{labels:['L','M','M','J','V','S','D'],datasets:[{data:sd,
+      backgroundColor:sd.map(v=>v===null?'transparent':v>=75?isDark?'rgba(232,255,0,.4)':'rgba(10,10,8,.4)':v>=50?isDark?'rgba(255,255,255,.2)':'rgba(10,10,8,.2)':isDark?'rgba(255,255,255,.08)':'rgba(10,10,8,.08)'),
+      borderColor:sd.map(v=>v===null?'transparent':v>=75?isDark?'#e8ff00':'#0a0a08':isDark?'#555':'#aaa'),
+      borderWidth:1,borderRadius:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{color:isDark?'#555':'#aaa',font:{size:9,family:'DM Mono'}},grid:{color:isDark?'rgba(255,255,255,.04)':'rgba(0,0,0,.04)'}},x:{ticks:{color:isDark?'#555':'#aaa',font:{size:11,family:'DM Mono'}},grid:{display:false}}}}
+  });
+  const bilan=document.getElementById('wk-bilan');
+  if(!done){bilan.innerHTML='<div class="bilan-ttl">Aucune donnée</div><div class="bilan-body">Commence aujourd\'hui.</div>';return;}
+  const hc={};HABITS.forEach(h=>hc[h.id]=0);
+  wd.filter(d=>d).forEach(d=>(d.habits||[]).forEach(h=>{if(hc[h]!==undefined)hc[h]++;}));
+  const best=HABITS.map(h=>({h,c:hc[h.id]})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c)[0];
+  const worst=HABITS.map(h=>({h,c:hc[h.id]})).filter(x=>x.c<done).sort((a,b)=>a.c-b.c)[0];
+  let txt=`<strong>${done} jour${done>1?'s':''}</strong> enregistrés. Score moyen : <strong>${avg}/100</strong>.`;
+  if(rev>0)txt+=` Revenus : <strong>${rev}€</strong>.`;
+  txt+='<br><br>';
+  if(best)txt+=`Meilleure habitude : <strong>${best.h.name}</strong> (${best.c}/${done}).<br>`;
+  if(worst)txt+=`À renforcer : <strong>${worst.h.name}</strong> (${worst.c}/${done}).<br><br>`;
+  txt+=avg>=75?'<strong>Semaine solide.</strong> Continue.':avg>=50?'<strong>Semaine correcte.</strong> Verrouille une habitude de plus.':'<strong>Semaine difficile.</strong> Reset : Fajr + Sport. C\'est tout.';
+  bilan.innerHTML=`<div class="bilan-ttl">SEMAINE ${w}</div><div class="bilan-body">${txt}</div>`;
+}
+
+/* BOOT */
+load();
+if(S.onboarded){
+  document.getElementById('ob').style.display='none';
+  document.getElementById('app').classList.add('on');
+  initApp();
+} else {
+  applyTheme('dark');
+}
+</script>
+</body>
+</html>
