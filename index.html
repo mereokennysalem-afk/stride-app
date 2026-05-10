@@ -285,12 +285,12 @@ body.light .dpip.today .dp-n{color:var(--ink)}
   <div class="obs active" id="ob1">
     <div class="ob-top">
       <div class="ob-wordmark">STR<span>I</span>DE</div>
-      <div class="ob-sub">Build your discipline. Every day.</div>
-      <div class="ob-desc"><strong>Salat. Sport. Business.</strong><br>Tracked. Scored. Owned.</div>
+      <div class="ob-sub">Bâtis ta discipline. Chaque jour.</div>
+      <div class="ob-desc"><strong>Salat. Sport. Affaires.</strong><br>Suivi. Noté. Maîtrisé.</div>
     </div>
     <div class="ob-bot">
       <div class="ob-dots"><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
-      <button class="ob-btn" onclick="goOb(2)">START →</button>
+      <button class="ob-btn" onclick="goOb(2)">COMMENCER →</button>
     </div>
   </div>
 
@@ -384,7 +384,7 @@ body.light .dpip.today .dp-n{color:var(--ink)}
   <!-- TODAY -->
   <div class="page active" id="page-today">
     <div class="hdr">
-      <div class="hdr-greeting" id="greeting">Good morning</div>
+      <div class="hdr-greeting" id="greeting">Bonjour</div>
       <div class="hdr-name" id="hdr-name">KENNY</div>
       <div class="hdr-streak">
         <div>
@@ -419,9 +419,9 @@ body.light .dpip.today .dp-n{color:var(--ink)}
       <div class="score-bd">
         <div class="sb-row"><span class="sb-lbl">Salat</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-s" style="width:0%"></div></div><span class="sb-pts" id="sbp-s">0/30</span></div>
         <div class="sb-row"><span class="sb-lbl">Sport</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-sp" style="width:0%"></div></div><span class="sb-pts" id="sbp-sp">0/15</span></div>
-        <div class="sb-row"><span class="sb-lbl">Work</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-w" style="width:0%"></div></div><span class="sb-pts" id="sbp-w">0/15</span></div>
-        <div class="sb-row"><span class="sb-lbl">Habits</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-h" style="width:0%"></div></div><span class="sb-pts" id="sbp-h">0/25</span></div>
-        <div class="sb-row"><span class="sb-lbl">Streak</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-b" style="width:0%"></div></div><span class="sb-pts" id="sbp-b">0/15</span></div>
+        <div class="sb-row"><span class="sb-lbl">Travail</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-w" style="width:0%"></div></div><span class="sb-pts" id="sbp-w">0/15</span></div>
+        <div class="sb-row"><span class="sb-lbl">Habit.</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-h" style="width:0%"></div></div><span class="sb-pts" id="sbp-h">0/25</span></div>
+        <div class="sb-row"><span class="sb-lbl">Série</span><div class="sb-bar-wrap"><div class="sb-bar" id="sbb-b" style="width:0%"></div></div><span class="sb-pts" id="sbp-b">0/15</span></div>
       </div>
     </div>
 
@@ -448,7 +448,7 @@ body.light .dpip.today .dp-n{color:var(--ink)}
         <div class="block-ck">✓</div>
       </div>
       <div class="block" id="bl-work" onclick="tapBlock('work')">
-        <div class="block-eye">Business</div>
+        <div class="block-eye">Affaires</div>
         <div class="block-ttl">FOCUS</div>
         <div class="block-ck">✓</div>
       </div>
@@ -501,7 +501,7 @@ body.light .dpip.today .dp-n{color:var(--ink)}
 
   <!-- SETTINGS -->
   <div class="page" id="page-settings">
-    <div class="phdr"><div class="phdr-eye">Préférences</div><div class="phdr-title">SET<br>TINGS</div></div>
+    <div class="phdr"><div class="phdr-eye">Préférences</div><div class="phdr-title">RÉGL<br>AGES</div></div>
     <div class="settings-row">
       <div><div class="settings-lbl">Mode sombre</div><div class="settings-sub" style="font-family:var(--font-mono);font-size:10px;color:var(--muted2)">Noir absolu / Blanc épuré</div></div>
       <div class="toggle" id="theme-toggle" onclick="toggleTheme()"><div class="toggle-dot"></div></div>
@@ -512,10 +512,10 @@ body.light .dpip.today .dp-n{color:var(--ink)}
   </div>
 
   <nav class="nav">
-    <div class="ni active" onclick="showPage('today',this)"><span class="ni-lbl">Today</span><div class="ni-bar"></div></div>
-    <div class="ni" onclick="showPage('progress',this)"><span class="ni-lbl">Progress</span><div class="ni-bar"></div></div>
-    <div class="ni" onclick="showPage('week',this)"><span class="ni-lbl">Week</span><div class="ni-bar"></div></div>
-    <div class="ni" onclick="showPage('settings',this)"><span class="ni-lbl">Settings</span><div class="ni-bar"></div></div>
+    <div class="ni active" onclick="showPage('today',this)"><span class="ni-lbl">Aujourd'hui</span><div class="ni-bar"></div></div>
+    <div class="ni" onclick="showPage('progress',this)"><span class="ni-lbl">Progrès</span><div class="ni-bar"></div></div>
+    <div class="ni" onclick="showPage('week',this)"><span class="ni-lbl">Semaine</span><div class="ni-bar"></div></div>
+    <div class="ni" onclick="showPage('settings',this)"><span class="ni-lbl">Réglages</span><div class="ni-bar"></div></div>
   </nav>
 </div>
 
@@ -740,12 +740,12 @@ function saveDay(){
     at:new Date().toISOString()
   };
   if(!persist())return;
-  toast('SAVED ✓');
+  toast('ENREGISTRÉ ✓');
   const btn=document.getElementById('save-btn');
-  btn.textContent='SAVED ✓';btn.classList.add('ok');
+  btn.textContent='ENREGISTRÉ ✓';btn.classList.add('ok');
   setTimeout(()=>{btn.textContent='Enregistrer →';btn.classList.remove('ok');},2500);
   const ts=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  document.getElementById('save-hint').textContent='Last save — '+ts;
+  document.getElementById('save-hint').textContent='Dernier enregistrement — '+ts;
 }
 
 /* INIT */
@@ -753,7 +753,7 @@ function initApp(){
   applyTheme(S.theme||'dark');
   document.getElementById('hdr-name').textContent=S.name||'CHAMPION';
   const h=new Date().getHours();
-  document.getElementById('greeting').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  document.getElementById('greeting').textContent=h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
   const i=idx();
   document.getElementById('day-big').textContent=i+1;
   document.getElementById('s-day').textContent=i+1;
@@ -763,7 +763,7 @@ function initApp(){
   if(saved.workOn){workOn=true;document.getElementById('bl-work').classList.add('on');}
   if(saved.goal)document.getElementById('wk-goal').value=saved.goal;
   if(saved.revenue)document.getElementById('wk-rev').value=saved.revenue;
-  if(saved.at){const ts=new Date(saved.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});document.getElementById('save-hint').textContent='Last save — '+ts;}
+  if(saved.at){const ts=new Date(saved.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});document.getElementById('save-hint').textContent='Dernier enregistrement — '+ts;}
   buildObjList();buildHabits();updateScore();
   const tog=document.getElementById('theme-toggle');
   if(tog)tog.classList.toggle('on',S.theme==='dark');
